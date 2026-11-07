@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 using WikiSumBackend.Contracts.Webpage;
 using WikiSumBackend.Domain.Entiteiten;
 using WikiSumBackend.Infrastructure;
@@ -61,7 +62,10 @@ public class WebpageController : ControllerBase
     [HttpPost]
     public async Task<ActionResult<WebpageDto>> Create(CreateWebpageDto dto)
     {
+        Debug.WriteLine($"Binnengekomen URL: {dto.Url}");
         var webpage = _mapper.Map<Webpage>(dto);
+        webpage.Url = Uri.UnescapeDataString(dto.Url);
+        Debug.WriteLine($"Opgeslagen URL: {webpage.Url}");
 
         _context.Webpage.Add(webpage);
 
@@ -71,7 +75,7 @@ public class WebpageController : ControllerBase
 
         return CreatedAtAction(
             nameof(GetByUrl),
-            new { url = Uri.EscapeDataString(webpage.Url) },
+            new { url = webpage.Url },
             result
         );
     }
